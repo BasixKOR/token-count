@@ -29,7 +29,7 @@ impl GoogleTokenizer {
     /// * `Ok(Self)` - Successfully created tokenizer
     /// * `Err(TokenError::Tokenization)` - Failed to initialize
     pub fn new(config: ModelConfig) -> Result<Self, TokenError> {
-        let gemini = GeminiTokenizer::new(&config.name)?;
+        let gemini = GeminiTokenizer::new()?;
         Ok(Self { gemini, config })
     }
 }

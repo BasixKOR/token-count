@@ -28,7 +28,7 @@ fn test_claude_estimation_verbose() {
 
     cmd.assert()
         .success()
-        .stdout(predicate::str::contains("Model: claude-sonnet-4-6"))
+        .stdout(predicate::str::contains("Model: claude-sonnet-5-5"))
         .stdout(predicate::str::contains("Tokens:"))
         .stdout(predicate::str::contains("Context window: 1000000"));
 }
@@ -115,7 +115,15 @@ This demonstrates basic Rust syntax."#;
 
 #[test]
 fn test_claude_all_models() {
-    let models = vec!["claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5"];
+    let models = vec![
+        "claude-fable-5-2",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "claude-haiku-4-5",
+    ];
 
     for model in models {
         let mut cmd = Command::cargo_bin("token-count").unwrap();
@@ -130,9 +138,10 @@ fn test_claude_model_aliases() {
     let aliases = vec![
         "claude",                      // Default alias
         "sonnet",                      // Short alias
-        "sonnet-4-6",                  // Version with hyphen
-        "sonnet-4.6",                  // Version with dot
-        "anthropic/claude-sonnet-4-6", // Provider prefix with full name
+        "sonnet-5-5",                  // Version with hyphen
+        "sonnet-5.5",                  // Version with dot
+        "anthropic/claude-sonnet-5-5", // Provider prefix with full name
+        "sonnet-4.6",                  // Previous generation
     ];
 
     for alias in aliases {

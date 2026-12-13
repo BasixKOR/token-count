@@ -77,6 +77,51 @@ impl ModelRegistry {
             aliases: vec!["gpt4o".to_string(), "openai/gpt-4o".to_string()],
         });
 
+        // GPT-6 family (o200k_base, matching tiktoken's GPT-5 mapping)
+        registry.add_model(ModelConfig {
+            name: "gpt-6.3-astra".to_string(),
+            encoding: "o200k_base".to_string(),
+            context_window: 1_050_000,
+            description: "GPT-6.3 Astra - Flagship (1.05M context)".to_string(),
+            aliases: vec![
+                "gpt-6.3".to_string(),
+                "astra".to_string(),
+                "openai/gpt-6.3-astra".to_string(),
+            ],
+        });
+
+        registry.add_model(ModelConfig {
+            name: "gpt-6.2-astra".to_string(),
+            encoding: "o200k_base".to_string(),
+            context_window: 1_050_000,
+            description: "GPT-6.2 Astra (1.05M context)".to_string(),
+            aliases: vec!["gpt-6.2".to_string(), "openai/gpt-6.2-astra".to_string()],
+        });
+
+        registry.add_model(ModelConfig {
+            name: "gpt-6.2-sol".to_string(),
+            encoding: "o200k_base".to_string(),
+            context_window: 1_050_000,
+            description: "GPT-6.2 Sol - Balanced (1.05M context)".to_string(),
+            aliases: vec!["sol".to_string(), "openai/gpt-6.2-sol".to_string()],
+        });
+
+        registry.add_model(ModelConfig {
+            name: "gpt-6.1-terra".to_string(),
+            encoding: "o200k_base".to_string(),
+            context_window: 1_050_000,
+            description: "GPT-6.1 Terra - Fast and efficient (1.05M context)".to_string(),
+            aliases: vec!["terra".to_string(), "openai/gpt-6.1-terra".to_string()],
+        });
+
+        registry.add_model(ModelConfig {
+            name: "gpt-6-luna".to_string(),
+            encoding: "o200k_base".to_string(),
+            context_window: 1_050_000,
+            description: "GPT-6 Luna - Most efficient (1.05M context)".to_string(),
+            aliases: vec!["luna".to_string(), "openai/gpt-6-luna".to_string()],
+        });
+
         // Claude models
         for model in claude_models() {
             registry.add_model(model);
@@ -246,11 +291,20 @@ mod tests {
     fn test_list_models() {
         let registry = ModelRegistry::new();
         let models = registry.list_models();
-        assert_eq!(models.len(), 11); // 4 OpenAI + 3 Claude + 4 Gemini
+        assert_eq!(models.len(), 21); // 9 OpenAI + 7 Claude + 5 Gemini
         assert!(models.iter().any(|m| m.name == "gpt-3.5-turbo"));
         assert!(models.iter().any(|m| m.name == "gpt-4"));
         assert!(models.iter().any(|m| m.name == "gpt-4-turbo"));
         assert!(models.iter().any(|m| m.name == "gpt-4o"));
+        assert!(models.iter().any(|m| m.name == "gpt-6.3-astra"));
+        assert!(models.iter().any(|m| m.name == "gpt-6.2-astra"));
+        assert!(models.iter().any(|m| m.name == "gpt-6.2-sol"));
+        assert!(models.iter().any(|m| m.name == "gpt-6.1-terra"));
+        assert!(models.iter().any(|m| m.name == "gpt-6-luna"));
+        assert!(models.iter().any(|m| m.name == "claude-fable-5-2"));
+        assert!(models.iter().any(|m| m.name == "claude-opus-5-5"));
+        assert!(models.iter().any(|m| m.name == "claude-sonnet-5-5"));
+        assert!(models.iter().any(|m| m.name == "claude-haiku-5-5"));
         assert!(models.iter().any(|m| m.name == "claude-opus-4-6"));
         assert!(models.iter().any(|m| m.name == "claude-sonnet-4-6"));
         assert!(models.iter().any(|m| m.name == "claude-haiku-4-5"));
@@ -258,6 +312,7 @@ mod tests {
         assert!(models.iter().any(|m| m.name == "gemini-2.5-flash"));
         assert!(models.iter().any(|m| m.name == "gemini-2.5-flash-lite"));
         assert!(models.iter().any(|m| m.name == "gemini-3-pro-preview"));
+        assert!(models.iter().any(|m| m.name == "gemini-3-flash-preview"));
     }
 
     #[test]
@@ -281,10 +336,32 @@ mod tests {
     #[test]
     fn test_claude_alias_resolution() {
         let registry = ModelRegistry::new();
-        assert_eq!(registry.resolve_model_name("claude").unwrap(), "claude-sonnet-4-6");
-        assert_eq!(registry.resolve_model_name("sonnet").unwrap(), "claude-sonnet-4-6");
-        assert_eq!(registry.resolve_model_name("opus").unwrap(), "claude-opus-4-6");
-        assert_eq!(registry.resolve_model_name("haiku").unwrap(), "claude-haiku-4-5");
+        assert_eq!(registry.resolve_model_name("claude").unwrap(), "claude-sonnet-5-5");
+        assert_eq!(registry.resolve_model_name("sonnet").unwrap(), "claude-sonnet-5-5");
+        assert_eq!(registry.resolve_model_name("opus").unwrap(), "claude-opus-5-5");
+        assert_eq!(registry.resolve_model_name("haiku").unwrap(), "claude-haiku-5-5");
+        assert_eq!(registry.resolve_model_name("fable").unwrap(), "claude-fable-5-2");
+        assert_eq!(registry.resolve_model_name("sonnet-4.6").unwrap(), "claude-sonnet-4-6");
+    }
+
+    #[test]
+    fn test_gpt6_models_use_o200k_base() {
+        let registry = ModelRegistry::new();
+        for name in ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"]
+        {
+            let config = registry.get_model(name).unwrap();
+            assert_eq!(config.encoding, "o200k_base");
+            assert_eq!(config.context_window, 1_050_000);
+        }
+        assert_eq!(registry.resolve_model_name("astra").unwrap(), "gpt-6.3-astra");
+        assert_eq!(registry.resolve_model_name("openai/gpt-6.2-sol").unwrap(), "gpt-6.2-sol");
+    }
+
+    #[test]
+    fn test_no_alias_collisions() {
+        let registry = ModelRegistry::new();
+        let total_aliases: usize = registry.list_models().iter().map(|m| m.aliases.len() + 1).sum();
+        assert_eq!(registry.aliases.len(), total_aliases, "every alias must be unique");
     }
 
     #[test]

@@ -148,7 +148,15 @@ fn test_estimation_fallback_message() {
 
 #[test]
 fn test_all_claude_models_require_consent() {
-    let models = vec!["claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5"];
+    let models = vec![
+        "claude-fable-5-2",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "claude-haiku-4-5",
+    ];
 
     for model in models {
         let mut cmd = Command::cargo_bin("token-count").unwrap();

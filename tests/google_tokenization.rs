@@ -20,9 +20,13 @@ fn test_gemini_pro_alias() {
 
 #[test]
 fn test_all_gemini_models() {
-    // Test all 4 supported models
-    let models =
-        vec!["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-pro-preview"];
+    let models = vec![
+        "gemini-3-flash-preview",
+        "gemini-3-pro-preview",
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash",
+    ];
 
     for model in models {
         let mut cmd = Command::cargo_bin("token-count").unwrap();
@@ -51,7 +55,7 @@ fn test_gemini_verbose() {
         .write_stdin("test")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Model: gemini-2.5-flash"))
+        .stdout(predicate::str::contains("Model: gemini-3-flash-preview"))
         .stdout(predicate::str::contains("gemini-gemma3"))
         .stdout(predicate::str::contains("Tokens: 1"))
         .stdout(predicate::str::contains("Context window: 1000000"));
@@ -73,7 +77,7 @@ fn test_gemini_list_models() {
     cmd.arg("--list-models")
         .assert()
         .success()
-        .stdout(predicate::str::contains("gemini-2.5-flash"))
+        .stdout(predicate::str::contains("gemini-3-flash-preview"))
         .stdout(predicate::str::contains("gemini-gemma3"));
 }
 

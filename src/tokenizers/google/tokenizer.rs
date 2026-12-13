@@ -4,6 +4,12 @@ use crate::error::TokenError;
 use anyhow::Result;
 use gemini_tokenizer::LocalTokenizer;
 
+/// Model name used to load the Gemma 3 tokenizer from gemini-tokenizer.
+///
+/// The crate only accepts the model names it knows about, but every one of them maps to the
+/// same embedded Gemma 3 SentencePiece model, so any Gemma 3 Gemini model can share it.
+const GEMMA3_TOKENIZER_MODEL: &str = "gemini-2.5-flash-lite";
+
 /// Wrapper around gemini-tokenizer's LocalTokenizer
 ///
 /// Provides a simplified interface for token counting.
@@ -12,16 +18,13 @@ pub struct GeminiTokenizer {
 }
 
 impl GeminiTokenizer {
-    /// Create a new Gemini tokenizer
-    ///
-    /// # Arguments
-    /// * `model_name` - Any Gemini model name (all use same tokenizer)
+    /// Create a new Gemma 3 tokenizer for Gemini models
     ///
     /// # Returns
     /// * `Ok(Self)` - Successfully initialized tokenizer
     /// * `Err(TokenError::Tokenization)` - Failed to initialize
-    pub fn new(model_name: &str) -> Result<Self, TokenError> {
-        let tokenizer = LocalTokenizer::new(model_name).map_err(|e| {
+    pub fn new() -> Result<Self, TokenError> {
+        let tokenizer = LocalTokenizer::new(GEMMA3_TOKENIZER_MODEL).map_err(|e| {
             TokenError::Tokenization(format!("Failed to initialize Gemini tokenizer: {}", e))
         })?;
 
@@ -80,7 +83,7 @@ mod tests {
 
     #[test]
     fn test_tokenizer_initialization() {
-        let tokenizer = GeminiTokenizer::new("gemini-2.5-flash");
+        let tokenizer = GeminiTokenizer::new();
         if let Err(e) = &tokenizer {
             eprintln!("Tokenizer initialization error: {:?}", e);
         }
@@ -89,14 +92,14 @@ mod tests {
 
     #[test]
     fn test_count_tokens() {
-        let tokenizer = GeminiTokenizer::new("gemini-2.5-flash").unwrap();
+        let tokenizer = GeminiTokenizer::new().unwrap();
         let count = tokenizer.count_tokens("Hello, Gemini!").unwrap();
         assert_eq!(count, 4);
     }
 
     #[test]
     fn test_empty_string() {
-        let tokenizer = GeminiTokenizer::new("gemini-2.5-flash").unwrap();
+        let tokenizer = GeminiTokenizer::new().unwrap();
         let count = tokenizer.count_tokens("").unwrap();
         assert_eq!(count, 0);
     }

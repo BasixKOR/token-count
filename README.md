@@ -29,8 +29,8 @@ token-count --model gpt-4 < document.txt
 1842
 
 # With context info
-cat prompt.txt | token-count --model claude-sonnet-4-6 -v
-Model: claude-sonnet-4-6 (anthropic-claude)
+cat prompt.txt | token-count --model claude-sonnet-5-5 -v
+Model: claude-sonnet-5-5 (anthropic-claude)
 Tokens: 142
 Context window: 1000000 tokens (0.0142% used)
 ```
@@ -187,25 +187,37 @@ token-count --version
 | gpt-4 | cl100k_base | 128,000 | gpt4 |
 | gpt-4-turbo | cl100k_base | 128,000 | gpt4-turbo, gpt-4turbo |
 | gpt-4o | o200k_base | 128,000 | gpt4o |
+| gpt-6.3-astra | o200k_base | 1,050,000 | astra, gpt-6.3 |
+| gpt-6.2-astra | o200k_base | 1,050,000 | gpt-6.2 |
+| gpt-6.2-sol | o200k_base | 1,050,000 | sol |
+| gpt-6.1-terra | o200k_base | 1,050,000 | terra |
+| gpt-6-luna | o200k_base | 1,050,000 | luna |
+
+**Note**: OpenAI has not published the GPT-6 tokenizer, and upstream tiktoken has no official mapping for it yet. GPT-6 models use `o200k_base` (the GPT-5 encoding), which matches measured token counts but is not guaranteed by OpenAI.
 
 ### Anthropic Claude Models (Adaptive Estimation - Offline by Default)
 
 | Model | Context Window | Aliases | Estimation Mode |
 |-------|----------------|---------|-----------------|
-| claude-opus-4-6 | 1,000,000 | opus, opus-4-6, opus-4.6 | ±10% accuracy |
-| claude-sonnet-4-6 | 1,000,000 | claude, sonnet, sonnet-4-6, sonnet-4.6 | ±10% accuracy |
-| claude-haiku-4-5 | 200,000 | haiku, haiku-4-5, haiku-4.5 | ±10% accuracy |
+| claude-fable-5-2 | 1,000,000 | fable, fable-5-2, fable-5.2 | ±10% accuracy |
+| claude-opus-5-5 | 1,000,000 | opus, opus-5-5, opus-5.5 | ±10% accuracy |
+| claude-sonnet-5-5 | 1,000,000 | claude, sonnet, sonnet-5-5, sonnet-5.5 | ±10% accuracy |
+| claude-haiku-5-5 | 1,000,000 | haiku, haiku-5-5, haiku-5.5 | ±10% accuracy |
+| claude-opus-4-6 | 1,000,000 | opus-4-6, opus-4.6 | ±10% accuracy |
+| claude-sonnet-4-6 | 1,000,000 | sonnet-4-6, sonnet-4.6 | ±10% accuracy |
+| claude-haiku-4-5 | 200,000 | haiku-4-5, haiku-4.5 | ±10% accuracy |
 
 ### Google Gemini Models (Exact Tokenization - Offline)
 
 | Model | Encoding | Context Window | Aliases |
 |-------|----------|----------------|---------|
-| gemini-2.5-pro | gemini-gemma3 | 1,000,000 | gemini-pro, gemini-2-pro, gemini-2.5 |
-| gemini-2.5-flash | gemini-gemma3 | 1,000,000 | gemini, gemini-flash, gemini-2-flash |
+| gemini-3-flash-preview | gemini-gemma3 | 1,000,000 | gemini, gemini-flash, gemini-3-flash |
 | gemini-2.5-flash-lite | gemini-gemma3 | 1,000,000 | gemini-lite, gemini-2-lite, gemini-2.5-lite |
-| gemini-3-pro-preview | gemini-gemma3 | 1,000,000 | gemini-3-pro, gemini-3 |
+| gemini-3-pro-preview | gemini-gemma3 | 1,000,000 | gemini-3-pro, gemini-3 (shut down) |
+| gemini-2.5-pro | gemini-gemma3 | 1,000,000 | gemini-pro, gemini-2-pro, gemini-2.5 (shut down) |
+| gemini-2.5-flash | gemini-gemma3 | 1,000,000 | gemini-2-flash (shut down) |
 
-**Note**: The `gemini` alias defaults to `gemini-2.5-flash`, the recommended general-purpose model.
+**Note**: The `gemini` alias defaults to `gemini-3-flash-preview`, the newest Gemini model that uses the Gemma 3 tokenizer. Newer Gemini models (3.1, 3.5+ and 4) use a different tokenizer that `gemini-tokenizer` does not bundle yet, so they are not supported. Shut-down models are kept for counting existing prompts.
 
 **Claude Tokenization Modes:**
 
@@ -237,7 +249,7 @@ cat file.txt | token-count --model claude --accurate -y
 
 All models support:
 - Case-insensitive names (e.g., `GPT-4`, `gpt-4`, `Gpt-4`, `GEMINI`)
-- Provider prefix (e.g., `openai/gpt-4`, `anthropic/claude-sonnet-4-6`, `google/gemini`)
+- Provider prefix (e.g., `openai/gpt-4`, `anthropic/claude-sonnet-5-5`, `google/gemini`)
 
 ## Error Handling
 
