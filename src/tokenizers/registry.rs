@@ -3,7 +3,7 @@
 use crate::error::TokenError;
 use crate::tokenizers::{
     claude::{claude_models, ClaudeTokenizer},
-    google::{google_models, GoogleTokenizer},
+    google::{google_models, GoogleTokenizer, GEMMA3_ENCODING, GEMMA4_ENCODING},
     openai::OpenAITokenizer,
     ModelInfo, Tokenizer,
 };
@@ -198,7 +198,7 @@ impl ModelRegistry {
                 let tokenizer = ClaudeTokenizer::new(config.clone(), use_accurate)?;
                 Ok(Box::new(tokenizer))
             }
-            "gemini-gemma3" => {
+            GEMMA3_ENCODING | GEMMA4_ENCODING => {
                 // Google Gemini tokenizer
                 let tokenizer = GoogleTokenizer::new(config.clone())?;
                 Ok(Box::new(tokenizer))
@@ -291,7 +291,7 @@ mod tests {
     fn test_list_models() {
         let registry = ModelRegistry::new();
         let models = registry.list_models();
-        assert_eq!(models.len(), 21); // 9 OpenAI + 7 Claude + 5 Gemini
+        assert_eq!(models.len(), 24); // 9 OpenAI + 7 Claude + 8 Gemini
         assert!(models.iter().any(|m| m.name == "gpt-3.5-turbo"));
         assert!(models.iter().any(|m| m.name == "gpt-4"));
         assert!(models.iter().any(|m| m.name == "gpt-4-turbo"));
@@ -313,6 +313,9 @@ mod tests {
         assert!(models.iter().any(|m| m.name == "gemini-2.5-flash-lite"));
         assert!(models.iter().any(|m| m.name == "gemini-3-pro-preview"));
         assert!(models.iter().any(|m| m.name == "gemini-3-flash-preview"));
+        assert!(models.iter().any(|m| m.name == "gemini-3.5-flash"));
+        assert!(models.iter().any(|m| m.name == "gemini-3.1-pro-preview"));
+        assert!(models.iter().any(|m| m.name == "gemini-3.1-flash-lite"));
     }
 
     #[test]

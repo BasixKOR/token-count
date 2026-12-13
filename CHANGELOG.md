@@ -14,12 +14,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - OpenAI has not published a GPT-6 tokenizer; `o200k_base` matches measured counts but is unofficial
 - **Claude 5.x models**: `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` (1M context)
 - **Gemini model**: `gemini-3-flash-preview` (Gemma 3 tokenizer)
+- **Gemma 4 tokenizer** (`gemini-gemma4`): exact, offline tokenizer for `gemini-3.1-pro-preview`, `gemini-3.1-flash-lite` and `gemini-3.5-flash`
+  - Rust port of Google's `google/gemma-4-E4B-it` tokenizer, the one Google's GenAI SDK uses for these models
+  - Token ids match the Hugging Face `tokenizers` engine on all reference fixtures and on a 12MB corpus
+  - Vocabulary and merges are embedded (2.4MB compressed), built by `scripts/build_gemma4_tokenizer.py`
+  - New dependency: `miniz_oxide` (pure Rust) to decompress the embedded data
 
 ### Changed
 
 - **Default aliases**:
   - `claude`, `sonnet` → `claude-sonnet-5-5`; `opus` → `claude-opus-5-5`; `haiku` → `claude-haiku-5-5`; new `fable` → `claude-fable-5-2`
   - `gemini`, `gemini-flash`, `google/gemini`, `google/gemini-flash` → `gemini-3-flash-preview`
+  - `gemini-pro`, `google/gemini-pro` → `gemini-3.1-pro-preview`; `gemini-lite`, `google/gemini-lite` → `gemini-3.1-flash-lite`
 - **Gemini model descriptions** now mark `gemini-2.5-pro`, `gemini-2.5-flash` and `gemini-3-pro-preview` as shut down
 - Gemini tokenizer loads the shared Gemma 3 model directly, so Gemma 3 based models unknown to `gemini-tokenizer` still work
 

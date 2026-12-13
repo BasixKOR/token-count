@@ -164,3 +164,54 @@ fn test_gemini_comparison_openai() {
     assert!(!gemini_count.trim().is_empty());
     assert!(!openai_count.trim().is_empty());
 }
+
+#[test]
+fn test_gemma4_models() {
+    for model in ["gemini-3.5-flash", "gemini-3.1-pro-preview", "gemini-3.1-flash-lite"] {
+        let mut cmd = Command::cargo_bin("token-count").unwrap();
+        cmd.args(["--model", model, "-v"])
+            .write_stdin("my_var = get_user_id()")
+            .assert()
+            .success()
+            .stdout(predicate::str::contains("gemini-gemma4"))
+            .stdout(predicate::str::contains("Tokens: 10"));
+    }
+}
+
+#[test]
+fn test_gemma4_aliases() {
+    for (alias, model) in [
+        ("gemini-pro", "gemini-3.1-pro-preview"),
+        ("google/gemini-pro", "gemini-3.1-pro-preview"),
+        ("gemini-lite", "gemini-3.1-flash-lite"),
+        ("gemini-3.5", "gemini-3.5-flash"),
+    ] {
+        let mut cmd = Command::cargo_bin("token-count").unwrap();
+        cmd.args(["--model", alias, "-v"])
+            .write_stdin("test")
+            .assert()
+            .success()
+            .stdout(predicate::str::contains(format!("Model: {}", model)));
+    }
+}
+
+#[test]
+fn test_gemma4_special_tokens() {
+    let mut cmd = Command::cargo_bin("token-count").unwrap();
+    cmd.args(["--model", "gemini-3.1-pro-preview"])
+        .write_stdin("<|turn>user")
+        .assert()
+        .success()
+        .stdout("2\n");
+}
+
+#[test]
+fn test_gemma4_debug_output() {
+    let mut cmd = Command::cargo_bin("token-count").unwrap();
+    cmd.args(["--model", "gemini-3.1-pro-preview", "-vvv"])
+        .write_stdin("my_var")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Token IDs: [3307, 236779, 1967]"))
+        .stdout(predicate::str::contains("\"_\""));
+}

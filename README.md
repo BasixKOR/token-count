@@ -211,13 +211,16 @@ token-count --version
 
 | Model | Encoding | Context Window | Aliases |
 |-------|----------|----------------|---------|
+| gemini-3.1-pro-preview | gemini-gemma4 | 1,000,000 | gemini-pro, gemini-3.1-pro |
+| gemini-3.1-flash-lite | gemini-gemma4 | 1,000,000 | gemini-lite, gemini-3.1-lite |
+| gemini-3.5-flash | gemini-gemma4 | 1,000,000 | gemini-3.5 (deprecated) |
 | gemini-3-flash-preview | gemini-gemma3 | 1,000,000 | gemini, gemini-flash, gemini-3-flash |
-| gemini-2.5-flash-lite | gemini-gemma3 | 1,000,000 | gemini-lite, gemini-2-lite, gemini-2.5-lite |
+| gemini-2.5-flash-lite | gemini-gemma3 | 1,000,000 | gemini-2-lite, gemini-2.5-lite |
 | gemini-3-pro-preview | gemini-gemma3 | 1,000,000 | gemini-3-pro, gemini-3 (shut down) |
-| gemini-2.5-pro | gemini-gemma3 | 1,000,000 | gemini-pro, gemini-2-pro, gemini-2.5 (shut down) |
+| gemini-2.5-pro | gemini-gemma3 | 1,000,000 | gemini-2-pro, gemini-2.5 (shut down) |
 | gemini-2.5-flash | gemini-gemma3 | 1,000,000 | gemini-2-flash (shut down) |
 
-**Note**: The `gemini` alias defaults to `gemini-3-flash-preview`, the newest Gemini model that uses the Gemma 3 tokenizer. Newer Gemini models (3.1, 3.5+ and 4) use a different tokenizer that `gemini-tokenizer` does not bundle yet, so they are not supported. Shut-down models are kept for counting existing prompts.
+**Note**: Each model uses the tokenizer that Google's GenAI SDK maps it to. Gemma 3 models use the SentencePiece model bundled with `gemini-tokenizer`. Gemma 4 models use a Rust port of Google's `google/gemma-4-E4B-it` tokenizer, checked token-for-token against the Hugging Face engine the SDK uses (see `resources/gemma4/README.md`). Gemini models the SDK doesn't map yet (3.6+, 3.8 and 4) are not supported. Shut-down models are kept for counting existing prompts.
 
 **Claude Tokenization Modes:**
 
@@ -334,6 +337,11 @@ token-count/
 │   │   │   ├── estimation.rs  # Adaptive estimation
 │   │   │   ├── api_client.rs  # Anthropic API
 │   │   │   └── models.rs   # Model definitions
+│   │   ├── google/         # Gemini tokenizers
+│   │   │   ├── mod.rs      # Gemma 3 / Gemma 4 backend selection
+│   │   │   ├── gemma4.rs   # Gemma 4 BPE port
+│   │   │   ├── tokenizer.rs   # gemini-tokenizer (Gemma 3) wrapper
+│   │   │   └── models.rs   # Model definitions
 │   │   ├── registry.rs     # Model registry
 │   │   └── mod.rs
 │   ├── api/                # API utilities
@@ -437,6 +445,8 @@ From our [Constitution](.specify/memory/constitution.md):
 - **CLI Parsing**: clap 4.6.0+ (derive API)
 - **Tokenization**: 
   - tiktoken-rs 0.9.1+ (OpenAI models - offline)
+  - gemini-tokenizer 0.2.0 (Gemini Gemma 3 models - offline)
+  - Embedded Gemma 4 BPE port, data decompressed with miniz_oxide (Gemini Gemma 4 models - offline)
   - Adaptive estimation algorithm (Claude models - offline)
   - Anthropic API via reqwest 0.12+ (Claude accurate mode - optional)
 - **Async Runtime**: tokio 1.0+ (for API calls)
