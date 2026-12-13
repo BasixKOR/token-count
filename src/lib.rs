@@ -31,6 +31,7 @@
 //! - `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` - GPT-6 family (1.05M context)
 //! - `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` - Claude 5.x (1M context)
 //! - `claude-opus-4-6`, `claude-sonnet-4-6`, `claude-haiku-4-5` - Claude 4.x
+//! - `gemini-3.1-pro-preview`, `gemini-3.1-flash-lite`, `gemini-3.5-flash` - Gemma 4 tokenizer
 //! - `gemini-3-flash-preview`, `gemini-2.5-flash-lite` and older Gemma 3 based Gemini models
 //!
 //! All models support aliases (e.g., `gpt4`, `GPT-4`, `openai/gpt-4`).

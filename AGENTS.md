@@ -289,7 +289,7 @@ ls -lh target/release/token-count
 
 **Binary Size Target**
 - Target: < 20MB
-- Current: 16.8MB (includes OpenAI, Claude, and Gemini tokenizers)
+- Current: 19.3MB (includes OpenAI, Claude, and Gemini Gemma 3 / Gemma 4 tokenizers)
 
 **Test Performance**
 - Full suite should complete in < 30 seconds
