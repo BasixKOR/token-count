@@ -5,7 +5,17 @@ use assert_cmd::Command;
 /// Test all canonical model names
 #[test]
 fn test_canonical_model_names() {
-    let models = vec!["gpt-3.5-turbo", "gpt-4", "gpt-4-turbo", "gpt-4o"];
+    let models = vec![
+        "gpt-3.5-turbo",
+        "gpt-4",
+        "gpt-4-turbo",
+        "gpt-4o",
+        "gpt-6.3-astra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6-luna",
+    ];
 
     for model in models {
         let mut cmd = Command::cargo_bin("token-count").unwrap();
@@ -108,13 +118,45 @@ fn test_alias_consistency() {
 /// Test openai/ prefix works for all models
 #[test]
 fn test_openai_prefix() {
-    let models =
-        vec!["openai/gpt-3.5-turbo", "openai/gpt-4", "openai/gpt-4-turbo", "openai/gpt-4o"];
+    let models = vec![
+        "openai/gpt-3.5-turbo",
+        "openai/gpt-4",
+        "openai/gpt-4-turbo",
+        "openai/gpt-4o",
+        "openai/gpt-6.3-astra",
+        "openai/gpt-6.2-astra",
+        "openai/gpt-6.2-sol",
+        "openai/gpt-6.1-terra",
+        "openai/gpt-6-luna",
+    ];
 
     for model in models {
         let mut cmd = Command::cargo_bin("token-count").unwrap();
         cmd.arg("--model").arg(model).write_stdin("test");
 
         cmd.assert().success();
+    }
+}
+
+/// Test GPT-6 short aliases resolve and match the canonical model's count
+#[test]
+fn test_gpt6_short_aliases() {
+    let pairs = [
+        ("gpt-6.3-astra", "astra"),
+        ("gpt-6.2-sol", "sol"),
+        ("gpt-6.1-terra", "terra"),
+        ("gpt-6-luna", "luna"),
+    ];
+
+    for (canonical, alias) in pairs {
+        let mut cmd1 = Command::cargo_bin("token-count").unwrap();
+        let output1 =
+            cmd1.arg("--model").arg(canonical).write_stdin("Hello world").output().unwrap();
+
+        let mut cmd2 = Command::cargo_bin("token-count").unwrap();
+        let output2 = cmd2.arg("--model").arg(alias).write_stdin("Hello world").output().unwrap();
+
+        assert!(output1.status.success());
+        assert_eq!(output1.stdout, output2.stdout, "{} and {} should match", canonical, alias);
     }
 }

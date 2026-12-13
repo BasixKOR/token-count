@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **GPT-6 models**: `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` (1.05M context, `o200k_base`)
+  - Short aliases: `astra`, `sol`, `terra`, `luna`
+  - OpenAI has not published a GPT-6 tokenizer; `o200k_base` matches measured counts but is unofficial
+- **Claude 5.x models**: `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` (1M context)
+- **Gemini model**: `gemini-3-flash-preview` (Gemma 3 tokenizer)
+
 ### Changed
+
+- **Default aliases**:
+  - `claude`, `sonnet` → `claude-sonnet-5-5`; `opus` → `claude-opus-5-5`; `haiku` → `claude-haiku-5-5`; new `fable` → `claude-fable-5-2`
+  - `gemini`, `gemini-flash`, `google/gemini`, `google/gemini-flash` → `gemini-3-flash-preview`
+- **Gemini model descriptions** now mark `gemini-2.5-pro`, `gemini-2.5-flash` and `gemini-3-pro-preview` as shut down
+- Gemini tokenizer loads the shared Gemma 3 model directly, so Gemma 3 based models unknown to `gemini-tokenizer` still work
 
 - **MSRV Bump**: Updated Minimum Supported Rust Version from 1.85.0 to 1.86.0
   - Required for `io::Error::other()` API (used in `src/api/consent.rs`)

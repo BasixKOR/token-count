@@ -39,6 +39,9 @@ fn test_list_models_flag() {
         .stdout(predicate::str::contains("gpt-4"))
         .stdout(predicate::str::contains("gpt-4-turbo"))
         .stdout(predicate::str::contains("gpt-4o"))
+        .stdout(predicate::str::contains("gpt-6.3-astra"))
+        .stdout(predicate::str::contains("claude-sonnet-5-5"))
+        .stdout(predicate::str::contains("gemini-3-flash-preview"))
         .stdout(predicate::str::contains("Context window"))
         .stdout(predicate::str::contains("Aliases"));
 }
